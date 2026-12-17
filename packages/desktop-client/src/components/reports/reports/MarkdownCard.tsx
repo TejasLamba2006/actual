@@ -10,18 +10,11 @@ import { View } from '@actual-app/components/view';
 import type { MarkdownWidget } from '@actual-app/core/types/models';
 import { css } from '@emotion/css';
 import rehypeExternalLinks from 'rehype-external-links';
-import remarkGfm from 'remark-gfm';
 
 import { NON_DRAGGABLE_AREA_CLASS_NAME } from '#components/reports/constants';
 import { ReportCard } from '#components/reports/ReportCard';
 import { useContextMenu } from '#hooks/useContextMenu';
-import {
-  markdownBaseStyles,
-  remarkBreaks,
-  sequentialNewlinesPlugin,
-} from '#util/markdown';
-
-const remarkPlugins = [sequentialNewlinesPlugin, remarkGfm, remarkBreaks];
+import { markdownBaseStyles, useRemarkPlugins } from '#util/markdown';
 
 const markdownStyles = css(markdownBaseStyles, {
   paddingRight: 20,
@@ -47,6 +40,7 @@ export function MarkdownCard({
   onMetaChange,
 }: MarkdownCardProps) {
   const { t } = useTranslation();
+  const remarkPlugins = useRemarkPlugins();
 
   const [isVisibleTextArea, setIsVisibleTextArea] = useState(false);
 

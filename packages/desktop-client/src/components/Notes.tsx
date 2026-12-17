@@ -8,15 +8,8 @@ import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
 import { css } from '@emotion/css';
 import rehypeExternalLinks from 'rehype-external-links';
-import remarkGfm from 'remark-gfm';
 
-import {
-  markdownBaseStyles,
-  remarkBreaks,
-  sequentialNewlinesPlugin,
-} from '#util/markdown';
-
-const remarkPlugins = [sequentialNewlinesPlugin, remarkGfm, remarkBreaks];
+import { markdownBaseStyles, useRemarkPlugins } from '#util/markdown';
 
 const markdownStyles = css(markdownBaseStyles, {
   display: 'block',
@@ -43,6 +36,7 @@ export function Notes({
 }: NotesProps) {
   const { isNarrowWidth } = useResponsive();
   const { t } = useTranslation();
+  const remarkPlugins = useRemarkPlugins();
 
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
 

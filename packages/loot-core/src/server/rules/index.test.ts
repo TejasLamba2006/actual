@@ -52,6 +52,34 @@ describe('Condition', () => {
     expect(cond.eval({ notes: null })).toBe(true);
   });
 
+  test('hasTags and hasAnyTag ignore escaped tags without regex lookbehind', () => {
+    // Safari before 16.4 throws on regex lookbehind; mimic that.
+    const NativeRegExp = RegExp;
+    vi.stubGlobal(
+      'RegExp',
+      class extends NativeRegExp {
+        constructor(pattern: string | RegExp, flags?: string) {
+          if (String(pattern).includes('(?<')) {
+            throw new SyntaxError('Invalid regular expression: invalid group');
+          }
+          super(pattern, flags);
+        }
+      },
+    );
+
+    try {
+      const hasTags = new Condition('hasTags', 'notes', '#a #b', null);
+      expect(hasTags.eval({ notes: 'x #a #b' })).toBe(true);
+      expect(hasTags.eval({ notes: 'x #a ##b' })).toBe(false);
+
+      const hasAnyTag = new Condition('hasAnyTag', 'notes', '#a #b', null);
+      expect(hasAnyTag.eval({ notes: '##a #b' })).toBe(true);
+      expect(hasAnyTag.eval({ notes: '##a ##b' })).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   test('ops handles undefined fields', () => {
     const spy = vi.spyOn(console, 'warn').mockImplementation(() => null);
 

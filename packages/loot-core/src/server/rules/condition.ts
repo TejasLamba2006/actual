@@ -369,7 +369,7 @@ export class Condition {
           const escapedTag = tag
             .toLowerCase()
             .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          const pattern = new RegExp(`(?<!#)${escapedTag}([\\s#]|$)`);
+          const pattern = new RegExp(`(^|[^#])${escapedTag}([\\s#]|$)`);
           return !pattern.test(normalizedFieldValue);
         });
 
@@ -383,7 +383,7 @@ export class Condition {
           const escapedTag = tag
             .toLowerCase()
             .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          const pattern = new RegExp(`(?<!#)${escapedTag}([\\s#]|$)`);
+          const pattern = new RegExp(`(^|[^#])${escapedTag}([\\s#]|$)`);
           return pattern.test(normalizedFieldValue);
         });
       }

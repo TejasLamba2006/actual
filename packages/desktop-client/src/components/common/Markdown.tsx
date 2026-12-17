@@ -5,18 +5,9 @@ import type { CSSProperties } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
 import { css } from '@emotion/css';
 import rehypeExternalLinks from 'rehype-external-links';
-import remarkGfm from 'remark-gfm';
 
-import {
-  markdownBaseStyles,
-  remarkBreaks,
-  sequentialNewlinesPlugin,
-} from '#util/markdown';
+import { markdownBaseStyles, useRemarkPlugins } from '#util/markdown';
 
-// Notes-style rendering: blank lines are kept as visible line breaks.
-const notesRemarkPlugins = [sequentialNewlinesPlugin, remarkGfm, remarkBreaks];
-// Standard markdown: blank lines separate paragraphs, as on the website.
-const standardRemarkPlugins = [remarkGfm];
 const rehypePlugins = [
   [rehypeExternalLinks, { target: '_blank', rel: ['noopener', 'noreferrer'] }],
 ] satisfies Parameters<typeof ReactMarkdown>[0]['rehypePlugins'];
@@ -43,12 +34,14 @@ export function Markdown({
   components,
   preserveBlankLines = true,
 }: MarkdownProps) {
+  // Notes-style rendering keeps blank lines as visible line breaks; standard
+  // markdown lets them separate paragraphs, as on the website.
+  const remarkPlugins = useRemarkPlugins(preserveBlankLines);
+
   return (
     <Text className={css([markdownBaseStyles, { display: 'block' }, style])}>
       <ReactMarkdown
-        remarkPlugins={
-          preserveBlankLines ? notesRemarkPlugins : standardRemarkPlugins
-        }
+        remarkPlugins={remarkPlugins}
         rehypePlugins={rehypePlugins}
         components={components}
       >

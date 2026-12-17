@@ -1,3 +1,6 @@
+import { useEffect, useMemo, useState } from 'react';
+import type { Options } from 'react-markdown';
+
 import { styles } from '@actual-app/components/styles';
 import { theme } from '@actual-app/components/theme';
 import { css } from '@emotion/css';
@@ -103,3 +106,48 @@ export const markdownBaseStyles = css({
   },
   '& h3': styles.mediumText,
 });
+
+type PluggableList = NonNullable<Options['remarkPlugins']>;
+// Wrapped because a plugin is a function, which state setters would call.
+type RemarkGfm = { plugin: PluggableList[number] | null };
+
+let remarkGfm: RemarkGfm | undefined;
+let remarkGfmPromise: Promise<RemarkGfm> | undefined;
+
+// remark-gfm is loaded on demand because one of its dependencies contains a
+// regex lookbehind literal, which is a syntax error on Safari before 16.4. In a
+// separate chunk that failure only costs us GFM instead of the whole app.
+function loadRemarkGfm() {
+  remarkGfmPromise ??= import('remark-gfm').then(
+    module => (remarkGfm = { plugin: module.default }),
+    () => (remarkGfm = { plugin: null }),
+  );
+  return remarkGfmPromise;
+}
+
+/**
+ * Remark plugins for rendering markdown. GitHub flavoured markdown is added
+ * once it has loaded, and left out if the browser cannot run it.
+ */
+export function useRemarkPlugins(preserveBlankLines = true): PluggableList {
+  const [gfm, setGfm] = useState(remarkGfm);
+
+  useEffect(() => {
+    if (!gfm) {
+      let cancelled = false;
+      void loadRemarkGfm().then(loaded => {
+        if (!cancelled) setGfm(loaded);
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
+  }, [gfm]);
+
+  return useMemo(() => {
+    const gfmPlugins = gfm?.plugin ? [gfm.plugin] : [];
+    return preserveBlankLines
+      ? [sequentialNewlinesPlugin, ...gfmPlugins, remarkBreaks]
+      : gfmPlugins;
+  }, [gfm, preserveBlankLines]);
+}
